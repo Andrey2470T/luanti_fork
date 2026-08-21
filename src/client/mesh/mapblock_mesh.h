@@ -51,6 +51,8 @@ struct MeshMakeData
 	bool m_generate_minimap = false;
 	bool m_smooth_lighting = false;
 
+	f32 m_ao_gamma = 1.0f;
+
 	const NodeDefManager *m_nodedef;
 
 	MeshMakeData(const NodeDefManager *ndef, u16 side_lingth, MeshGrid mesh_grid);
