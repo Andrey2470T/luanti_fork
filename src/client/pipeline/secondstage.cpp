@@ -386,7 +386,7 @@ RenderStep *addPostProcessing(PostProcessingPipeline *pipeline, RenderStep *prev
 		buffer->setTexture(TEXTURE_VOLUME, scale, "volume", bloom_format);
 
 		shader_id = client->getShaderSource()->getShader({"volumetric_light"});
-		auto volume = pipeline->addStep<PostProcessingStep>("VolumetricLight", shader_id, std::vector<u8> { TEXTURE_COLOR, TEXTURE_DEPTH });
+		auto volume = pipeline->addPostprocessStep("VolumetricLight", shader_id, std::vector<u8> { TEXTURE_COLOR, TEXTURE_DEPTH });
 		volume->setRenderSource(buffer);
 		volume->setRenderTarget(pipeline->createOwned<TextureBufferOutput>(buffer, TEXTURE_VOLUME));
 	}
@@ -417,7 +417,7 @@ RenderStep *addPostProcessing(PostProcessingPipeline *pipeline, RenderStep *prev
 
 	// final merge
 	shader_id = client->getShaderSource()->getShader({"second_stage"});
-	PostProcessingStep *effect = pipeline->addPostprocessStep("SecondStage", shader_id, std::vector<u8> { final_stage_source, TEXTURE_SCALE_UP, TEXTURE_EXPOSURE_2 });
+	PostProcessingStep *effect = pipeline->addPostprocessStep("SecondStage", shader_id, std::vector<u8> { final_stage_source, TEXTURE_SCALE_UP, TEXTURE_VOLUME, TEXTURE_EXPOSURE_2 });
 	if (enable_ssaa)
 		effect->setBilinearFilter(0, true);
 	effect->setBilinearFilter(1, true);

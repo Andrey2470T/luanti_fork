@@ -70,6 +70,7 @@ MeshUpdateQueue::MeshUpdateQueue(Client *client):
 	m_client(client)
 {
 	m_cache_smooth_lighting = g_settings->getBool("smooth_lighting");
+	m_cache_enable_waving_water = g_settings->getBool("enable_waving_water");
 }
 
 MeshUpdateQueue::~MeshUpdateQueue()
@@ -223,6 +224,7 @@ void MeshUpdateQueue::fillDataFromMapBlocks(QueuedMeshUpdate *q)
 	data->setCrack(q->crack_level, q->crack_pos);
 	data->m_generate_minimap = !!m_client->getMinimap();
 	data->m_smooth_lighting = m_cache_smooth_lighting;
+	data->m_enable_waving_water = m_cache_enable_waving_water;
 }
 
 /*
