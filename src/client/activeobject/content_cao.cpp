@@ -213,8 +213,9 @@ static scene::SMesh *generateNodeMesh(Client *client, MapNode n)
 	auto *ndef = client->ndef();
 	auto *shdsrc = client->getShaderSource();
 	auto *pool = client->getRenderingEngine()->getAtlasPool();
+	auto *single_texmgr = client->getRenderingEngine()->getSingleTextureMgr();
 
-	MeshCollector collector(pool, v3f(0), v3f());
+	MeshCollector collector(pool, single_texmgr, v3f(0), v3f());
 	{
 		MeshMakeData mmd(ndef, 1, MeshGrid{1});
 		n.setParam1(0xff);

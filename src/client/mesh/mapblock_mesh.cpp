@@ -291,8 +291,10 @@ MapBlockMesh::MapBlockMesh(Client *client, MeshMakeData *data):
 	// algin vertices to mesh grid, not meshgen area
 	v3f offset = intToFloat((data->m_blockpos - mesh_grid.getMeshPos(data->m_blockpos)) * MAP_BLOCKSIZE, BS);
 
-	MeshCollector collector(client->getRenderingEngine()->getAtlasPool(),
-		 m_bounding_sphere_center, offset);
+	MeshCollector collector(
+		client->getRenderingEngine()->getAtlasPool(),
+		client->getRenderingEngine()->getSingleTextureMgr(),
+		m_bounding_sphere_center, offset);
 
 	{
 		// Generate everything

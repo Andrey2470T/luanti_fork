@@ -323,7 +323,8 @@ static scene::SMesh *createGenericNodeMesh(Client *client, MapNode n,
 	}
 
 	auto pool = client->getRenderingEngine()->getAtlasPool();
-	MeshCollector collector(pool, v3f(0), v3f());
+	auto single_texmgr = client->getRenderingEngine()->getSingleTextureMgr();
+	MeshCollector collector(pool, single_texmgr, v3f(0), v3f());
 	{
 		MeshMakeData mmd(client->ndef(), 1, MeshGrid{1});
 		mmd.fillSingleNode(n);

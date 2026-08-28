@@ -21,10 +21,13 @@ struct PreMeshBuffer
 };
 
 class AtlasPool;
+class SingleTextureMgr;
+class ITextureSource;
 
 struct MeshCollector
 {
 	AtlasPool *pool;
+	SingleTextureMgr *single_texmgr;
 
 	std::array<std::vector<PreMeshBuffer>, MAX_TILE_LAYERS> prebuffers;
 	// bounding sphere radius and center
@@ -34,8 +37,10 @@ struct MeshCollector
 
 	// center_pos: pos to use for bounding-sphere, in BS-space
 	// offset: offset added to vertices
-	MeshCollector(AtlasPool *_pool, const v3f _center_pos, v3f _offset = v3f())
-		: pool(_pool), center_pos(_center_pos), offset(_offset) {}
+	MeshCollector(
+		AtlasPool *_pool, SingleTextureMgr *_single_texmgr,
+		const v3f _center_pos, v3f _offset = v3f())
+		: pool(_pool), single_texmgr(_single_texmgr), center_pos(_center_pos), offset(_offset) {}
 
 	void append(TileSpec &material,
 			const scene::Vertex3D *vertices, u32 numVertices,

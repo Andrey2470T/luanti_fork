@@ -25,10 +25,17 @@ void unpackCrackFlag(in vec3 auxAttr, out float flag)
 	flag = packedR & 0x1u;
 }
 
-void unpackAuxRed(in vec3 auxAttr, out vec3 color, out float flag)
+void unpackAtlasFlag(in vec3 auxAttr, out float flag)
+{
+	uint packedR = floatBitsToUint(auxAttr.x);
+	flag = packedR & 0x2u;
+}
+
+void unpackAuxRed(in vec3 auxAttr, out vec3 color, out float crackFlag, out float atlasFlag)
 {
 	unpackHWColor(auxAttr, color);
-	unpackCrackFlag(auxAttr, flag);
+	unpackCrackFlag(auxAttr, crackFlag);
+	unpackAtlasFlag(auxAttr, atlasFlag);
 }
 
 void unpackCrackUV(in vec3 auxAttr, out vec2 uv)

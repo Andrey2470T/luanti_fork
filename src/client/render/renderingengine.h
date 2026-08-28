@@ -33,6 +33,7 @@ class LocalPlayer;
 class Hud;
 class Minimap;
 class AtlasPool;
+class SingleTextureMgr;
 class RenderingCore;
 class PostProcessingPipeline;
 
@@ -216,6 +217,10 @@ public:
 	{
 		return mainPool.get();
 	}
+	SingleTextureMgr *getSingleTextureMgr()
+	{
+		return singleTextureMgr.get();
+	}
 
 	RenderPipeline *getPipeline()
 	{
@@ -236,6 +241,7 @@ private:
 	v2u32 _getWindowSize() const;
 
 	std::unique_ptr<AtlasPool> mainPool;
+	std::unique_ptr<SingleTextureMgr> singleTextureMgr;
 
 	std::unique_ptr<UniformBuffer<Matrices>> matricesUBO;
 	std::unique_ptr<UniformBuffer<FogParams>> fogUBO;

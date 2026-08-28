@@ -796,6 +796,9 @@ void Client::step(float dtime)
 	auto atlas_pool = m_rendering_engine->getAtlasPool();
 	if (atlas_pool)
 		atlas_pool->drawTiles(m_animation_time);
+	auto single_texmgr = m_rendering_engine->getSingleTextureMgr();
+	if (single_texmgr)
+		single_texmgr->update(m_animation_time);
 }
 
 bool Client::loadMedia(const std::string &data, const std::string &filename,

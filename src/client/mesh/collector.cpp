@@ -7,6 +7,7 @@
 #include "log.h"
 #include "client/mesh/mesh.h"
 #include "client/render/atlas.h"
+#include "client/media/texturesource.h"
 
 void MeshCollector::append(TileSpec &tile, const scene::Vertex3D *vertices,
 		u32 numVertices, const u16 *indices, u32 numIndices)
@@ -44,13 +45,18 @@ void MeshCollector::append(TileLayer &layer, const scene::Vertex3D *vertices,
 	v2u32 tilePos, tileSize;
 
 	auto atlas = pool ? pool->getAtlasByImage({layer.image, layer.anim_info}) : nullptr;
-	if (atlas) {
-		if (!layer.texture)
-			layer.texture = atlas->getTexture();
+	bool use_atlas = atlas && (layer.material_flags & MATERIAL_FLAG_USE_ATLAS);
+	if (use_atlas) {
+		layer.texture = atlas->getTexture();
 		auto tile = atlas->getTileByImage(layer.image);
 		u8 frameThickness = atlas->getFrameThickness();
 		tilePos = tile->pos + v2u32(frameThickness);
 		tileSize = tile->size - 2 * v2u32(frameThickness);
+	}
+	else {
+		layer.texture = single_texmgr->getTexture(layer.image, layer.anim_info).getTexture();
+		if (layer.texture)
+			tileSize = layer.texture->getSize();
 	}
 
 	PreMeshBuffer &p = findBuffer(layer, layernum, numVertices);
@@ -70,32 +76,39 @@ void MeshCollector::append(TileLayer &layer, const scene::Vertex3D *vertices,
 		pack_r |= ((u32)layer.color.getBlue() << 8);
 
 		pack_r |= ((u32)(layer.material_flags & MATERIAL_FLAG_CRACK) ? 1u : 0u);
+		pack_r |= (use_atlas ? 2u : 0u);
 
 		std::memcpy(&pack_r_f, &pack_r, sizeof(pack_r_f));
 
 		auto uv = scale * vertices[i].TCoords;
-		uv.X = clamp_uv_frac(uv.X);
-		uv.Y = clamp_uv_frac(uv.Y);
 
-		// Convert the uv coords from the tile space to the atlas one
+		// Clamp the uvs to [0.0,1.0] range for atlas
+		if (use_atlas) {
+			uv.X = clamp_uv_frac(uv.X);
+			uv.Y = clamp_uv_frac(uv.Y);
+		}
+
+		// Convert the uv coords to the pixel
 		u32 relPosX = core::round32(uv.X * tileSize.X);
 		u32 relPosY = core::round32(uv.Y * tileSize.Y);
 
-		uv.X = tilePos.X + relPosX;
-		uv.Y = tilePos.Y + relPosY;
+		// Pack the crack frame pixel coords and crack flag in the green channel
+		u32 pack_g = 0;
+		pack_g |= (relPosX << 16);
+		pack_g |= (u16)relPosY;
 
-		if (atlas) {
-			// Pack the crack frame pixel coords and crack flag in the green channel
-			u32 pack_g = 0;
-			pack_g |= (relPosX << 16);
-			pack_g |= (u16)relPosY;
+		std::memcpy(&pack_g_f, &pack_g, sizeof(pack_g_f));
+
+		if (use_atlas) {
+			// Convert the pixel coords from the tile space to the atlas one
+			uv.X = tilePos.X + relPosX;
+			uv.Y = tilePos.Y + relPosY;
 
 			// Pack the tile width and height as 8-bit in the blue channel
 			u32 pack_b = 0;
 			pack_b |= (tileSize.X << 24);
 			pack_b |= (tileSize.Y << 16 & 0xff0000u);
 
-			std::memcpy(&pack_g_f, &pack_g, sizeof(pack_g_f));
 			std::memcpy(&pack_b_f, &pack_b, sizeof(pack_b_f));
 		}
 

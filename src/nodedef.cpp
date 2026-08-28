@@ -666,7 +666,8 @@ void ContentFeatures::deSerialize(std::istream &is, u16 protocol_version)
 }
 
 #if CHECK_CLIENT_BUILD()
-static void fillTileAttribs(AtlasPool *pool, ITextureSource *tsrc, TileLayer *layer,
+static void fillTileAttribs(AtlasPool *pool, SingleTextureMgr *single_texmgr,
+		ITextureSource *tsrc, TileLayer *layer,
 		const TileSpec &tile, const TileDef &tiledef, video::SColor color,
 		MaterialType material_type, u32 shader_id, bool backface_culling,
 		const TextureSettings &tsettings, const std::string &override_material="")
@@ -693,9 +694,10 @@ static void fillTileAttribs(AtlasPool *pool, ITextureSource *tsrc, TileLayer *la
 		layer->scale = 1;
 
 	// Material flags
-	layer->material_flags = 0;
 	if (backface_culling)
 		layer->material_flags |= MATERIAL_FLAG_BACKFACE_CULLING;
+	else
+		layer->material_flags &= ~MATERIAL_FLAG_BACKFACE_CULLING;
 
 	// Color
 	layer->has_color = tiledef.has_color;
@@ -712,7 +714,10 @@ static void fillTileAttribs(AtlasPool *pool, ITextureSource *tsrc, TileLayer *la
 		layer->image->getClipRect() = layer->anim_info.getCurrentFrameRect();
 	}
 
-	pool->addTile({layer->image, layer->anim_info});
+	if (!(layer->material_flags & MATERIAL_FLAG_USE_ATLAS))
+		single_texmgr->getOrCreateTexture(layer->image, layer->anim_info);
+	else
+		pool->addTile({layer->image, layer->anim_info});
 }
 
 static bool isWorldAligned(AlignStyle style, WorldAlignMode mode, NodeDrawType drawtype)
@@ -730,8 +735,9 @@ static bool isWorldAligned(AlignStyle style, WorldAlignMode mode, NodeDrawType d
 	return false;
 }
 
-void ContentFeatures::updateTextures(AtlasPool *pool, ITextureSource *tsrc, ShaderSource *shdsrc,
-	scene::MeshManipulator *meshmanip, Client *client, const TextureSettings &tsettings)
+void ContentFeatures::updateTextures(AtlasPool *pool, SingleTextureMgr *single_texmgr,
+	ITextureSource *tsrc, ShaderSource *shdsrc, scene::MeshManipulator *meshmanip,
+	Client *client, const TextureSettings &tsettings)
 {
 	// Figure out the actual tiles to use
 	TileDef tdef[6];
@@ -891,11 +897,11 @@ void ContentFeatures::updateTextures(AtlasPool *pool, ITextureSource *tsrc, Shad
 		tiles[j].world_aligned = isWorldAligned(tdef[j].align_style,
 				tsettings.world_aligned_mode, drawtype);
 
-		fillTileAttribs(pool, tsrc, &tiles[j].layers[0], tiles[j], tdef[j],
+		fillTileAttribs(pool, single_texmgr, tsrc, &tiles[j].layers[0], tiles[j], tdef[j],
 				color, material_type, tile_shader,
 				tdef[j].backface_culling, tsettings, materials[j]);
 		if (!tdef_overlay[j].name.empty()) {
-			fillTileAttribs(pool, tsrc, &tiles[j].layers[1], tiles[j], tdef_overlay[j],
+			fillTileAttribs(pool, single_texmgr, tsrc, &tiles[j].layers[1], tiles[j], tdef_overlay[j],
 					color, overlay_material, overlay_shader,
 					tdef[j].backface_culling, tsettings, materials[j]);
 		}
@@ -928,8 +934,8 @@ void ContentFeatures::updateTextures(AtlasPool *pool, ITextureSource *tsrc, Shad
 
 	// Special tiles (fill in f->special_tiles[])
 	for (u16 j = 0; j < CF_SPECIAL_COUNT; j++) {
-		fillTileAttribs(pool, tsrc, &special_tiles[j].layers[0], special_tiles[j], tdef_spec[j],
-				color, special_material, special_shader,
+		fillTileAttribs(pool, single_texmgr, tsrc, &special_tiles[j].layers[0],
+				special_tiles[j], tdef_spec[j], color, special_material, special_shader,
 				tdef_spec[j].backface_culling, tsettings, materials[j]);
 	}
 
@@ -1456,6 +1462,7 @@ void NodeDefManager::updateTextures(IGameDef *gamedef, void *progress_callback_a
 	ITextureSource *tsrc = client->tsrc();
 	ShaderSource *shdsrc = client->getShaderSource();
 	AtlasPool *pool = client->getRenderingEngine()->getAtlasPool();
+	SingleTextureMgr *single_texmgr = client->getRenderingEngine()->getSingleTextureMgr();
 	auto smgr = client->getSceneManager();
 	scene::MeshManipulator *meshmanip = smgr->getMeshManipulator();
 	TextureSettings tsettings;
@@ -1466,7 +1473,7 @@ void NodeDefManager::updateTextures(IGameDef *gamedef, void *progress_callback_a
 	u32 size = m_content_features.size();
 	for (u32 i = 0; i < size; i++) {
 		ContentFeatures *f = &(m_content_features[i]);
-		f->updateTextures(pool, tsrc, shdsrc, meshmanip, client, tsettings);
+		f->updateTextures(pool, single_texmgr, tsrc, shdsrc, meshmanip, client, tsettings);
 		client->showUpdateProgressTexture(progress_callback_args, i, size);
 	}
 

@@ -428,3 +428,72 @@ void AtlasPool::drawTiles(f32 time)
 	for (auto &atlas : atlases)
 		atlas->drawTiles(time);
 }
+
+SingleTexture::SingleTexture(
+	video::VideoDriver *_vdrv, u32 texN,
+	video::Image *image, const AnimationInfo &animInfo)
+	: vdrv(_vdrv), entry(image, animInfo)
+{
+	auto frameRect = animInfo.getCurrentFrameRect();
+
+	if (frameRect.getWidth() == 0 || frameRect.getHeight() == 0)
+		frameRect = image->getClipRect();
+
+	texture = new video::GLTexture(
+		"SingleTexture" + std::to_string(texN),
+		frameRect.getSize(), video::ETT_2D, video::ECF_A8R8G8B8,
+		vdrv, 0, 0, false);
+	vdrv->addTexture(texture);
+}
+
+SingleTexture::~SingleTexture()
+{
+	if (texture)
+		vdrv->removeTexture(texture);
+}
+
+void SingleTexture::update(f32 time)
+{
+	if (!texture || !entry.image)
+		return;
+	if (!entry.anim.updateFrame(time))
+		return;
+
+	entry.image->getClipRect() = entry.anim.getCurrentFrameRect();
+
+	texture->bind();
+	texture->uploadTexture(0, entry.image, 0, 0);
+}
+
+SingleTexture &SingleTextureMgr::getTexture(video::Image *image, const AnimationInfo &animInfo)
+{
+	static SingleTexture fallback;
+
+	if (!image)
+		return fallback;
+
+	ImageEntry key(image, animInfo);
+
+	auto it = textures.find(key);
+	if (it != textures.end())
+		return it->second;
+
+	return fallback;
+}
+
+SingleTexture &SingleTextureMgr::getOrCreateTexture(video::Image *image, const AnimationInfo &animInfo)
+{
+	auto &tex = getTexture(image, animInfo);
+	if (tex.getTexture() == nullptr && image != nullptr) {
+		ImageEntry key(image, animInfo);
+		textures[key] = SingleTexture(driver, textures.size()+1, key.image, key.anim);
+		return textures[key];
+	}
+	return tex;
+}
+
+void SingleTextureMgr::update(f32 time)
+{
+	for (auto& [key, tex] : textures)
+		tex.update(time);
+}

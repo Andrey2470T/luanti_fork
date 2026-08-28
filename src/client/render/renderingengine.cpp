@@ -343,6 +343,7 @@ std::vector<video::E_DRIVER_TYPE> RenderingEngine::getSupportedVideoDrivers()
 void RenderingEngine::initializeAtlases()
 {
 	mainPool.reset(new AtlasPool(driver, "Main"));
+	singleTextureMgr.reset(new SingleTextureMgr(driver));
 }
 
 void RenderingEngine::initialize(Client *client, Hud *hud)

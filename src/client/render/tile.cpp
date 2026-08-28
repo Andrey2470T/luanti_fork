@@ -22,6 +22,9 @@ bool AnimationInfo::updateFrame(f32 animation_time)
 {
 	// Figure out current frame
 	u16 frames_count = m_frames_rects.size();
+
+	if (frames_count == 0)
+		return false;
 	u16 frame = (u16)(animation_time * 1000 / m_frame_length_ms) % frames_count;
 	// Only adjust if frame changed
 	if (frame == m_frame)
@@ -36,6 +39,11 @@ bool AnimationInfo::updateFrame(f32 animation_time)
 void TileLayer::applyMaterialOptions(video::SMaterial &material, int layer) const
 {
 	material.setTexture(0, texture);
+
+	if (!(material_flags & MATERIAL_FLAG_USE_ATLAS)) {
+		material.TextureLayers[0].TextureWrapU = video::ETC_REPEAT;
+		material.TextureLayers[0].TextureWrapV = video::ETC_REPEAT;
+	}
 
 	material.BackfaceCulling = (material_flags & MATERIAL_FLAG_BACKFACE_CULLING) != 0;
 	// The following code will be useless for the atlas texture

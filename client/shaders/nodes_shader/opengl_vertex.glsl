@@ -37,6 +37,7 @@ out highp vec3 eyeVec;
 out vec3 hwColor;
 out vec2 crackTexCoord;
 out float hasCrack;
+out float useAtlas;
 
 void main(void)
 {
@@ -74,7 +75,7 @@ void main(void)
 	vec3 lightColor = (max(dayLight * skyLight, blockColor * (blockLight-color.a)) + ambientColor) * ao;
 	emissionLight = color.a * (1.0 - luminance(lightColor));
 
-	unpackAuxRed(inAux, hwColor, hasCrack);
+	unpackAuxRed(inAux, hwColor, hasCrack, useAtlas);
 	unpackCrackUV(inAux, crackTexCoord);
 
 #ifdef ENABLE_DYNAMIC_SHADOWS

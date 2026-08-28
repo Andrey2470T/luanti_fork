@@ -34,11 +34,12 @@ in highp vec3 eyeVec;
 in vec3 hwColor;
 in vec2 crackTexCoord;
 in float hasCrack;
+in float useAtlas;
 
 void main(void)
 {
 	vec2 uv = varTexCoord.st;
-	vec4 base = getTextureColor(uv, 1, hasCrack, crackTexCoord);
+	vec4 base = getTextureColor(uv, useAtlas, hasCrack, crackTexCoord);
 
 	DISCARD_CHECK(base);
 

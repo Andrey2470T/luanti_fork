@@ -34,6 +34,8 @@ bool isTransparentLayer(MaterialType type);
 #define MATERIAL_FLAG_BACKFACE_CULLING 0x01
 // Should a crack be drawn?
 #define MATERIAL_FLAG_CRACK 0x02
+// Should use atlases or simple textures?
+#define MATERIAL_FLAG_USE_ATLAS 0x04
 
 #define CRACK_FRAME_SIZE 16
 #define CRACK_TEXTURE_INDEX 7
@@ -67,6 +69,8 @@ struct AnimationInfo
 	bool updateFrame(f32 animation_time);
 	core::rect<u32> getCurrentFrameRect() const
 	{
+		if (m_frames_rects.empty())
+			return core::rect<u32>(0, 0, 0, 0);
 		return m_frames_rects.at(m_frame);
 	}
 	u16 getFrameCount() const
@@ -156,7 +160,8 @@ struct TileLayer
 	MaterialType material_type = TILE_MATERIAL_BASIC;
 	u8 material_flags =
 		//0 // <- DEBUG, Use the one below
-		MATERIAL_FLAG_BACKFACE_CULLING;
+		MATERIAL_FLAG_BACKFACE_CULLING |
+		MATERIAL_FLAG_USE_ATLAS;
 
 	u8 scale = 1;
 

@@ -108,6 +108,7 @@ struct ImageEntry {
 	video::Image *image{nullptr};
 	AnimationInfo anim;
 
+	ImageEntry() = default;
 	ImageEntry(video::Image* _image, const AnimationInfo &_anim={})
 		: image(_image), anim(_anim)
 	{}
@@ -211,3 +212,65 @@ public:
 //private:
 //	void forceAddTile(const ImageEntry &image);
 };
+
+class SingleTextureMgr;
+
+class SingleTexture
+{
+	video::VideoDriver *vdrv = nullptr;
+	video::GLTexture *texture = nullptr;
+	ImageEntry entry;
+public:
+	SingleTexture() = default;
+	SingleTexture(
+		video::VideoDriver *_vdrv, u32 texN,
+		video::Image *image, const AnimationInfo &animInfo={});
+
+	~SingleTexture();
+
+	video::GLTexture *getTexture() const { return texture; }
+
+	void update(f32 time);
+
+	bool operator==(const SingleTexture &other) const
+	{
+		return entry == other.entry;
+	}
+
+	friend struct std::hash<SingleTexture>;
+	friend class SingleTextureMgr;
+};
+
+namespace std {
+	template<>
+	struct hash<ImageEntry> {
+		size_t operator()(const ImageEntry& entry) const {
+			return ImageEntryHash{}(entry);
+		}
+	};
+
+	template<>
+	struct hash<SingleTexture> {
+		size_t operator()(const SingleTexture& tex) const {
+			return std::hash<ImageEntry>{}(tex.entry);
+		}
+	};
+}
+
+class SingleTextureMgr
+{
+	video::VideoDriver *driver = nullptr;
+	std::unordered_map<ImageEntry, SingleTexture, std::hash<ImageEntry>> textures;
+public:
+	SingleTextureMgr(video::VideoDriver *_driver)
+		: driver(_driver)
+	{}
+
+	~SingleTextureMgr() = default;
+
+	SingleTexture &getTexture(video::Image *image, const AnimationInfo &animInfo = {});
+	SingleTexture &getOrCreateTexture(video::Image *image, const AnimationInfo &animInfo = {});
+
+	void update(f32 time);
+};
+

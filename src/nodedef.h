@@ -16,6 +16,7 @@
 #include <Mesh/MeshManipulator.h>
 class Client;
 class AtlasPool;
+class SingleTextureMgr;
 #endif
 #include "itemgroup.h"
 #include "sound.h" // SoundSpec
@@ -508,8 +509,8 @@ struct ContentFeatures
 	}
 
 #if CHECK_CLIENT_BUILD()
-	void updateTextures(AtlasPool *pool, ITextureSource *tsrc, ShaderSource *shdsrc,
-		scene::MeshManipulator *meshmanip, Client *client, const TextureSettings &tsettings);
+	void updateTextures(AtlasPool *pool, SingleTextureMgr *single_texmgr, ITextureSource *tsrc,
+		ShaderSource *shdsrc, scene::MeshManipulator *meshmanip, Client *client, const TextureSettings &tsettings);
 #endif
 
 private:
