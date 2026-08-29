@@ -185,6 +185,7 @@ void NodeBox::deSerialize(std::istream &is)
 #define TILE_FLAG_HAS_COLOR	(1 << 3)
 #define TILE_FLAG_HAS_SCALE	(1 << 4)
 #define TILE_FLAG_HAS_ALIGN_STYLE	(1 << 5)
+#define TILE_FLAG_USE_ATLAS	(1 << 6)
 
 void TileDef::serialize(std::ostream &os, u16 protocol_version) const
 {
@@ -229,6 +230,8 @@ void TileDef::serialize(std::ostream &os, u16 protocol_version) const
 		flags |= TILE_FLAG_HAS_SCALE;
 	if (align_style != ALIGN_STYLE_NODE)
 		flags |= TILE_FLAG_HAS_ALIGN_STYLE;
+	if (use_atlas)
+		flags |= TILE_FLAG_USE_ATLAS;
 	writeU16(os, flags);
 	if (has_color) {
 		writeU8(os, color.getRed());
@@ -255,6 +258,7 @@ void TileDef::deSerialize(std::istream &is, NodeDrawType drawtype, u16 protocol_
 	has_color = flags & TILE_FLAG_HAS_COLOR;
 	bool has_scale = flags & TILE_FLAG_HAS_SCALE;
 	bool has_align_style = flags & TILE_FLAG_HAS_ALIGN_STYLE;
+	use_atlas = flags & TILE_FLAG_USE_ATLAS;
 	if (has_color) {
 		color.setRed(readU8(is));
 		color.setGreen(readU8(is));
@@ -713,6 +717,11 @@ static void fillTileAttribs(AtlasPool *pool, SingleTextureMgr *single_texmgr,
 		layer->anim_info = AnimationInfo(tiledef.animation, layer->image->getDimension());
 		layer->image->getClipRect() = layer->anim_info.getCurrentFrameRect();
 	}
+
+	if (tiledef.use_atlas)
+		layer->material_flags |= MATERIAL_FLAG_USE_ATLAS;
+	else
+		layer->material_flags &= ~MATERIAL_FLAG_USE_ATLAS;
 
 	if (!(layer->material_flags & MATERIAL_FLAG_USE_ATLAS))
 		single_texmgr->getOrCreateTexture(layer->image, layer->anim_info);

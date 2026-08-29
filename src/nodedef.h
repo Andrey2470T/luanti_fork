@@ -279,6 +279,7 @@ struct TileDef
 	video::SColor color = video::SColor(0xFFFFFFFF);
 	AlignStyle align_style = ALIGN_STYLE_NODE;
 	u8 scale = 0;
+	bool use_atlas = true;
 
 	struct TileAnimationParams animation;
 

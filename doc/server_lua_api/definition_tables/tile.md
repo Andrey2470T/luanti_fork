@@ -3,7 +3,7 @@ Tile definition
 
 * `"image.png"`
 * `{name="image.png", animation={Tile Animation definition}}`
-* `{name="image.png", backface_culling=bool, align_style="node"/"world"/"user", scale=int}`
+* `{name="image.png", backface_culling=bool, align_style="node"/"world"/"user", scale=int, use_atlas=bool}`
     * backface culling enabled by default for most nodes
     * align style determines whether the texture will be rotated with the node
       or kept aligned with its surroundings. "user" means that client
@@ -14,6 +14,7 @@ Tile definition
       textures only.
       Note that as the effect is applied on per-mapblock basis, `16` should
       be equally divisible by `scale` or you may get wrong results.
+    * use_atlas controls whether add the tile image to an atlas or stay it as a single texture.
 * `{name="image.png", color=ColorSpec}`
     * the texture's color will be multiplied with this color.
     * the tile's color overrides the owning node's color in all cases.

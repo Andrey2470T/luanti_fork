@@ -660,6 +660,7 @@ TileDef read_tiledef(lua_State *L, int index, u8 drawtype, bool special)
 			else
 				tiledef.align_style = ALIGN_STYLE_NODE;
 		}
+		tiledef.use_atlas = getboolfield_default(L, index, "use_atlas", true);
 		tiledef.scale = getintfield_default(L, index, "scale", 0);
 		// color = ...
 		lua_getfield(L, index, "color");
