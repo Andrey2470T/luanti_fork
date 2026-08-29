@@ -40,11 +40,6 @@ void TileLayer::applyMaterialOptions(video::SMaterial &material, int layer) cons
 {
 	material.setTexture(0, texture);
 
-	if (!(material_flags & MATERIAL_FLAG_USE_ATLAS)) {
-		material.TextureLayers[0].TextureWrapU = video::ETC_REPEAT;
-		material.TextureLayers[0].TextureWrapV = video::ETC_REPEAT;
-	}
-
 	material.BackfaceCulling = (material_flags & MATERIAL_FLAG_BACKFACE_CULLING) != 0;
 	// The following code will be useless for the atlas texture
 	/*if (!(material_flags & MATERIAL_FLAG_TILEABLE_HORIZONTAL)) {

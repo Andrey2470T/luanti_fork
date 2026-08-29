@@ -343,7 +343,8 @@ static scene::SMesh *createGenericNodeMesh(Client *client, MapNode n,
 			buf->append(&p.vertices[0], p.vertices.size(),
 					&p.indices[0], p.indices.size());
 
-			setObjectShader(client->getShaderSource(), buf->Material, true, has_lighting);
+			bool use_atlas = (p.layer.material_flags & MATERIAL_FLAG_USE_ATLAS) != 0;
+			setObjectShader(client->getShaderSource(), buf->Material, use_atlas, has_lighting);
 			// note: material type is left unset, overriden later
 			p.layer.applyMaterialOptions(buf->Material, layer);
 

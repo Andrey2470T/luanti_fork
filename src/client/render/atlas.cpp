@@ -444,6 +444,10 @@ SingleTexture::SingleTexture(
 		frameRect.getSize(), video::ETT_2D, video::ECF_A8R8G8B8,
 		vdrv, 0, 0, false);
 	vdrv->addTexture(texture);
+
+	texture->bind();
+	texture->uploadTexture(0, entry.image, 0, 0);
+	texture->unbind();
 }
 
 SingleTexture::~SingleTexture()
@@ -463,6 +467,7 @@ void SingleTexture::update(f32 time)
 
 	texture->bind();
 	texture->uploadTexture(0, entry.image, 0, 0);
+	texture->unbind();
 }
 
 SingleTexture &SingleTextureMgr::getTexture(video::Image *image, const AnimationInfo &animInfo)

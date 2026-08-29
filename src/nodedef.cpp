@@ -673,7 +673,7 @@ void ContentFeatures::deSerialize(std::istream &is, u16 protocol_version)
 static void fillTileAttribs(AtlasPool *pool, SingleTextureMgr *single_texmgr,
 		ITextureSource *tsrc, TileLayer *layer,
 		const TileSpec &tile, const TileDef &tiledef, video::SColor color,
-		MaterialType material_type, u32 shader_id, bool backface_culling,
+		MaterialType material_type, u32 shader_id, bool is_mesh_drawtype, bool backface_culling,
 		const TextureSettings &tsettings, const std::string &override_material="")
 {
 	layer->shader_id     = shader_id;
@@ -723,7 +723,7 @@ static void fillTileAttribs(AtlasPool *pool, SingleTextureMgr *single_texmgr,
 	else
 		layer->material_flags &= ~MATERIAL_FLAG_USE_ATLAS;
 
-	if (!(layer->material_flags & MATERIAL_FLAG_USE_ATLAS))
+	if (!(layer->material_flags & MATERIAL_FLAG_USE_ATLAS) || is_mesh_drawtype)
 		single_texmgr->getOrCreateTexture(layer->image, layer->anim_info);
 	else
 		pool->addTile({layer->image, layer->anim_info});
@@ -900,6 +900,8 @@ void ContentFeatures::updateTextures(AtlasPool *pool, SingleTextureMgr *single_t
 	if (tsettings.enable_minimap && !tdef[0].name.empty() && drawtype != NDT_AIRLIKE)
 		minimap_color = tsrc->getTextureAverageColor(tdef[0].name);
 
+	bool isMeshDrawType = drawtype == NDT_MESH;
+
 	// Tiles (fill in f->tiles[])
 	bool any_polygon_offset = false;
 	for (u16 j = 0; j < 6; j++) {
@@ -907,11 +909,11 @@ void ContentFeatures::updateTextures(AtlasPool *pool, SingleTextureMgr *single_t
 				tsettings.world_aligned_mode, drawtype);
 
 		fillTileAttribs(pool, single_texmgr, tsrc, &tiles[j].layers[0], tiles[j], tdef[j],
-				color, material_type, tile_shader,
+				color, material_type, tile_shader, isMeshDrawType,
 				tdef[j].backface_culling, tsettings, materials[j]);
 		if (!tdef_overlay[j].name.empty()) {
 			fillTileAttribs(pool, single_texmgr, tsrc, &tiles[j].layers[1], tiles[j], tdef_overlay[j],
-					color, overlay_material, overlay_shader,
+					color, overlay_material, overlay_shader, isMeshDrawType,
 					tdef[j].backface_culling, tsettings, materials[j]);
 		}
 
@@ -944,7 +946,7 @@ void ContentFeatures::updateTextures(AtlasPool *pool, SingleTextureMgr *single_t
 	// Special tiles (fill in f->special_tiles[])
 	for (u16 j = 0; j < CF_SPECIAL_COUNT; j++) {
 		fillTileAttribs(pool, single_texmgr, tsrc, &special_tiles[j].layers[0],
-				special_tiles[j], tdef_spec[j], color, special_material, special_shader,
+				special_tiles[j], tdef_spec[j], color, special_material, special_shader, isMeshDrawType,
 				tdef_spec[j].backface_culling, tsettings, materials[j]);
 	}
 

@@ -1778,6 +1778,12 @@ void MapblockMeshGenerator::drawMeshNode()
 				scene::Vertex3D &vertex = vertices[k];
 				vertex.Color = blendLightColor(cur_node.lframe, vertex.Pos, vertex.Normal, cur_node.f->light_source);
 				vertex.Pos += cur_node.origin;
+
+				if (vertex.TCoords.X < 0.0f || vertex.TCoords.X > 1.0f ||
+					vertex.TCoords.Y < 0.0f || vertex.TCoords.Y > 1.0f) {
+					tile.layers[0].material_flags &= ~MATERIAL_FLAG_USE_ATLAS;
+					tile.layers[1].material_flags &= ~MATERIAL_FLAG_USE_ATLAS;
+				}
 			}
 		} else {
 			bool is_light_source = cur_node.f->light_source != 0;
@@ -1788,6 +1794,9 @@ void MapblockMeshGenerator::drawMeshNode()
 					applyFacesShading(color, vertex.Normal);
 				vertex.Color = color;
 				vertex.Pos += cur_node.origin;
+
+				tile.layers[0].material_flags &= ~MATERIAL_FLAG_USE_ATLAS;
+				tile.layers[1].material_flags &= ~MATERIAL_FLAG_USE_ATLAS;
 			}
 		}
 		collector->append(tile, vertices, vertex_count,
