@@ -75,6 +75,8 @@ Some can be changed in the key config dialog in the settings tab.
 | F10                           | Show/hide console                                              |
 | F12                           | Take screenshot                                                |
 
+On Android, touchscreen controls are enabled by default. The virtual joystick is fixed on the left, and digging/placing use dedicated buttons aimed at the crosshair. Other platforms keep their existing defaults.
+
 Paths
 -----
 Locations:
